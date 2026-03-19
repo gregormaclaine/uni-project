@@ -1,10 +1,10 @@
-\documentclass[12pt,a4paper]{article}
-\usepackage[margin=2.7cm]{geometry}
+\documentclass[12pt,oneside]{report}
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{mathrsfs}
 \usepackage{enumitem}
 \usepackage{hyperref}
+\usepackage{subcaption}
 \usepackage{tikz}
 \usetikzlibrary{positioning}
 
@@ -25,47 +25,58 @@
 \newcommand{\meet}{\wedge}
 \newcommand{\join}{\vee}
 
-\newcommand{\proofstep}[1]{\par\medskip\textbf{#1}\ }
+\newcommand{\proofstep}[1]{\medskip\noindent\textbf{#1}\ }
 
-\usepackage{subcaption}
 \renewcommand{\thesubfigure}{\thefigure.\arabic{subfigure}}
 \captionsetup{justification=centering}
 
-\title{\Large A Constructive Path to Birkhoff's Representation Theorem\\
-\large with Close Reference to Dependency Structures in Build Systems}
+\title{A Constructive Path to Birkhoff's Representation Theorem\\
+\Large with Close Reference to Dependency Structures in Build Systems}
 \author{Gregor Maclaine}
+
+\usepackage[y4project]{edmaths}
 
 \begin{document}
 
+\pagenumbering{roman}
+
 \maketitle
 
+\begin{abstract}
+Birkhoff’s Representation Theorem establishes that every finite distributive lattice can be realised as the lattice of down-sets of a uniquely determined poset. This report contextualises this result through the lens of build systems and dependency structures. We begin with the primary axioms and results of partial orders and lattices and build up the necessary theorems and understanding to prove Birkhoff's theorem. We use build systems defined by tasks subject to precedence constraints and feasible states which correspond to collections of completed components as a running example to build upon and facilitate the comprehension of the topics. By developing these ideas constructively and grounding each stage in the context of build systems, the result emerges as a natural description of how complex systems of compatible states arise from simple dependency data.
+\end{abstract}
+
+\declaration{\noindent AI tools were used to assist with spelling and grammar throughout, and 
+Generative AI was used in a limited capacity during the initial planning stage only.}
+
 \tableofcontents
+\addcontentsline{toc}{chapter}{Contents}
+\newpage
+\pagenumbering{arabic}
 
-\section{Introduction}
+\chapter{Introduction}
 
-A core tenet of mathematics is understanding the connection between seemingly different structures and objects. In this project, we aim to illustrate one particular example of these connections in the realm of \emph{order theory}. Specifically, we aim to describe the correspondence between finite distributive lattices and partially ordered sets. This relationship is formalised by \emph{Birkhoff’s Representation Theorem}, which asserts that every finite distributive lattice can be represented as the lattice of down-sets of a uniquely determined poset.
+A core tenet of mathematics is understanding the connection between seemingly different structures and objects. In this report, we aim to illustrate one particular example of these connections in the realm of \emph{order theory}, which looks at partially ordered sets and a subclass of them, lattices. Specifically, we aim to describe the correspondence between finite distributive lattices and partially ordered sets. This relationship is formalised by \emph{Birkhoff’s Representation Theorem}, which asserts that every finite distributive lattice can be represented as the lattice of down-sets of a uniquely determined poset.
 
-Rather than stating the theorem alone, our goal will be to understand it in its entirety by progressively building up from first principles. We will begin with the language of ordered sets, and then slowly develop increasingly structured classes of posets, culminating with distributive lattices. While we will primarily focus on the constructive elements that will build towards the final proof, throughout the project we will also explore additional theorems and examples that will better solidify our comprehension of the material as it becomes more complex.
+Rather than stating the theorem alone, our goal will be to understand it in its entirety by progressively building up from first principles. We will begin with the language of ordered sets, and then slowly develop increasingly structured classes of posets, culminating with distributive lattices. While we will primarily focus on the constructive elements that will build towards the final proof, throughout the report we will also explore additional theorems and examples that will better solidify our comprehension of the material as it becomes more complex.
 
-\subsection{Motivation and Scope}
+\section{Motivation and Scope}
 
-Throughout this project we will contextualise our definitions and findings through the example of \emph{build systems}. We will use this expression to represent any real-world framework that is governed by precedence constraints. Specifically, we mean certain tasks that must be completed before others. These kinds of systems arise everywhere all the time such as in software build processes, compilation pipelines, scheduling problems, and layered computational systems.
+Throughout this report we will contextualise our definitions and findings through the example of \emph{build systems}. We will use this expression to represent any real-world framework that is governed by precedence constraints. Specifically, we mean certain tasks that must be completed before others. These kinds of systems arise everywhere all the time such as in software build processes, compilation pipelines, scheduling problems, and layered computational systems.
 
 Systems of this type naturally lend themselves to the language of partially ordered sets. Some tasks may be comparable with one being required by the other, while others may be independent. This perfectly matches the axioms that make up partial orders.
 
 One aspect of build systems that we are particularly interested in is the collection of all states that respect the dependency constraints. For instance, one may wish to understand which collections of modules could consistently have been completed at a given stage. This shifts attention from the dependency graph itself to the structured space of feasible states derived from it. We will refer to these going forward as \emph{partial build states}.
 
-\medskip
-
-Having build systems as our focus will allow us to somewhat shrink our scope regarding the field of order and lattice theory. In particular we will limit our discussion for the most part to finite structures. In practical cases, the build systems we will discuss will have a finite number of dependencies and will be constructed in such a way that there can be a beginning and end goal. This further justifies our primary objective of Birkhoff's Representation Theorem, as it strictly classifies only finite lattices. Throughout the project we will make reference to infinite partial order structures as well, but they will be used fundamentally to improve our conceptual clarity.
+Having build systems as our focus will allow us to somewhat shrink our scope regarding the field of order and lattice theory. In particular we will limit our discussion for the most part to finite structures. In practical cases, the build systems we will discuss will have a finite number of dependencies and will be constructed in such a way that there can be a beginning and end goal. This further justifies our primary objective of Birkhoff's Representation Theorem, as it classifies only finite lattices. Throughout the report we will make reference to infinite partial order structures as well, but they will be used fundamentally to improve our conceptual clarity.
 
 Also, as this is a constructive approach to a particular theorem, there are many very interesting aspects and theorems in this field that we will not include in our discussion. Topics such as congruence lattices, Galois connections, and fixed point theorems will not be included.
 
-Much of the literature in order theory develops its concepts through examples drawn from other areas of mathematics, such as subgroup lattices in group theory, lattices of open sets in topology, or ideals in ring theory. These examples are extremely rich and important, but they often require substantial background from the surrounding discipline, which can make it harder to grasp the underlying order-theoretic structure for readers encountering the subject in isolation. In this project, we deliberately restrict ourselves, for the most part, to intrinsic order-theoretic constructions and elementary combinatorial examples. Rather than repeatedly appealing to external mathematical frameworks, we will instead use build systems and dependency structures as our primary running example. This will allow us to focus the attention on posets and lattices.
+Much of the literature in order theory develops its concepts through examples drawn from other areas of mathematics, such as subgroup lattices in group theory, lattices of open sets in topology, or ideals in ring theory. These examples are extremely rich and important, but they often require substantial background from the surrounding discipline, which can make it harder to grasp the underlying order-theoretic structure for readers encountering the subject in isolation. In this report, we deliberately restrict ourselves, for the most part, to intrinsic order-theoretic constructions and elementary combinatorial examples. Rather than repeatedly appealing to external mathematical frameworks, we will instead use build systems and dependency structures as our primary running example. This will allow us to focus the attention on posets and lattices.
 
-\subsection{Project Outline}
+\section{Report Outline}
 
-As mentioned before, the development of this project follows a deliberately constructive path. Rather than beginning with lattices in their full generality, we start with partially ordered sets and progressively introduce additional structure only when it becomes necessary.
+As mentioned before, the development of this report follows a deliberately constructive path. This means that rather than beginning with lattices in their full generality, we start with partially ordered sets and introduce additional structure only when it becomes necessary. In this way we will progressively construct the required knowledge needed to understand and prove our goal.
 
 In Chapter 2 we formalise the language of partially ordered sets and dependency structures. We introduce Hasse diagrams as a visual tool and define down-sets in order to precisely capture the notion of feasible partial build states. At this stage, the focus is purely order-theoretic: we study comparability, maximal and minimal elements, and linear extensions, all within the framework of finite posets.
 
@@ -73,23 +84,21 @@ Chapter 3 introduces lattices. Here we shift attention from the dependency poset
 
 In Chapter 4 we examine additional structural properties of lattices, most notably modularity and distributivity. We study how these properties constrain the interaction between meet and join and classify lattices according to the presence or absence of certain characteristic substructures. The $\mathbf{M}_3$-$\mathbf{N}_5$ theorem provides a precise structural description of distributivity, which will significantly strengthen our understanding of the difference between non-distributive and distributive lattices.
 
-Chapter 5 contains the central result of the project: Birkhoff’s Representation Theorem. Before proving the theorem, we investigate join-irreducible elements in more detail and show that, in finite distributive lattices, they form a poset that is substantive enough to recover the entire lattice. We then construct an explicit map from the lattice to the family of down-sets of its join-irreducibles and prove that this map is a lattice isomorphism.
+Chapter 5 contains the central result of the report: Birkhoff’s Representation Theorem. Before proving the theorem, we investigate join-irreducible elements in more detail and show that, in finite distributive lattices, they form a poset that is substantive enough to recover the entire lattice. We then construct an explicit map from the lattice to the family of down-sets of its join-irreducibles and prove that this map is a lattice isomorphism.
 
-The final section reflects on the significance of this representation. In particular, we interpret the theorem through the lens of build systems: the lattice of feasible partial states determines, and is determined by, an underlying dependency structure. Thus the abstract theory developed throughout the project culminates in an important insight.
+The final chapter reflects on the significance of this representation. In particular, we interpret the theorem through the lens of build systems: the lattice of feasible partial states determines, and is determined by, an underlying dependency structure. Thus the abstract theory developed throughout the report culminates in an important insight.
 
 Overall, the aim is not merely to prove Birkhoff’s theorem, but to arrive at it in such a way that it appears as a natural and inevitable conclusion of the structures developed beforehand.
 
-\subsection{Our Case Study}
+\section{Our Case Study}\label{sec:caseStudyIntro}
 
-Up to this point we have described, in broad terms, the plan for this project. As detailed in our motivation, we want to continue throughout with close reference to build structures. Therefore we will introduce a single running case study which will accompany us through the remainder of the work.
+Up to this point we have described, in broad terms, the plan for this report. As detailed in our motivation, we want to continue throughout with close reference to build structures. Therefore we will introduce a single running case study which will accompany us through the remainder of the work.
 
 The example we shall use is a small but non-trivial build system in the realm of software development. The build system will be built up of \emph{components}, also sometimes referred to as \emph{modules}, each corresponding to a particular task. Some of the tasks will need to be completed before others while some may be completed in parallel. The importance of this example lies not in the process of completing each individual component, but in the structure that emerges when considering the components abstractly and their relationship to one another.
 
-In order to describe the build system precisely, we first specify the set of tasks, and then define the precedence relation that governs their execution. This will determine a finite poset which will remain fixed throughout the project and to which we will repeatedly return when introducing definitions, propositions, and proofs.
+In order to describe the build system precisely, we first specify the set of tasks, and then define the precedence relation that governs their execution. This will determine a finite poset which will remain fixed throughout the report and to which we will repeatedly return when introducing definitions, propositions, and proofs.
 
-\medskip
-
-We imagine a software library which is periodically built and published as a release artifact, together with a dynamically-generated internal documentation site detailing the library features. The library also uses a web API that is defined and built from the same codebase. We could imagine this build system set up as a \emph{hook} on version control platforms such as GitHub, which would trigger upon a new update. This hook would then both rebuild, repackage, and then publish the library and API with the changes in place. Simultaneously it would use the rebuilt code to regenerate the documentation pages. This example will act as our case study build system.\footnote{The expression \emph{build system} is sometimes used in software development to mean strictly the automation software that compiles source code into executables. Throughout this project, however, we use the phrase in a more generic sense to refer to the entire structure of tasks.}
+We imagine a software library which is periodically built and published as a release artifact, together with a dynamically-generated internal documentation site detailing the library features. The library also uses a web API (Application Programming Interface) that is defined and built from the same codebase. We could imagine this build system set up as a \emph{hook} on version control platforms such as GitHub, which would trigger upon a new update. This hook would then both rebuild, repackage, and then publish the library and API with the changes in place. Simultaneously it would use the rebuilt code to regenerate the documentation pages. This example will act as our case study build system.\footnote{The expression \emph{build system} is sometimes used in software development to mean strictly the automation software that compiles source code into executables. Throughout this report, however, we use the phrase in a more generic sense to refer to the entire structure of tasks.}
 
 We now outline the following tasks, labelled $A$-$H$, that are involved with publishing both the software library and the documentation site.
 
@@ -116,25 +125,25 @@ For each of these tasks we note the following relationships:
 
 Now with our case study fully defined, we are ready to move on to order theory.
 
-\section{Ordered Sets and Dependency Posets}
+\chapter{Ordered Sets and Dependency Posets}
 
 In this chapter we will introduce the foundation of order theory, namely, the \emph{partial order}. This relation will be what we use to simulate the concept of tasks depending on each other. We will use partial orders to more precisely define the structure created from build systems and then look at how we can examine and discuss these structures in a more visual manner. Finally we will look at a particular class of structure that will be very important in our approach to Birkhoff's Theorem, namely, the \emph{down-set}.
 
-\subsection{Partially Ordered Sets}
+\section{Partially Ordered Sets}
 
 \begin{definition}
-A \emph{partially ordered set} (or \emph{poset}, as it will often be referred to) is a set $P$ with an attached binary relation $\leq$ to create the pair $(P,\leq)$ such that the relation $\leq$ satisfies the following axioms:
+A \emph{partially ordered set} (or \emph{poset}, as it will often be referred to) is a set $P$ with an attached binary relation $\leq$ to create the pair $(P,\leq)$ such that the relation $\leq$ satisfies the following axioms for all $x,y,z \in P$:
 \begin{enumerate}[label=(\roman*)]
   \item (Reflexivity) $x \leq x$,
   \item (Antisymmetry) if $x \leq y$ and $y \leq x$, then $x = y$,
   \item (Transitivity) if $x \leq y$ and $y \leq z$, then $x \leq z$.
 \end{enumerate}
-For simplicity, we will often write only $P$ when discussing the ordered set, rather than the full pair $(P,\leq)$.
+For simplicity, we will often write only $P$ when discussing the poset, rather than the full pair $(P,\leq)$.
 \end{definition}
 
 We introduce the expected notation of $x<y$ iff $x \leq y$ and $x \neq y$, as well as $x \geq y$ iff $y \leq x$, and $<$ defined similarly. From here on we will often use $<$ as the more commonly used relation.
 
-Say we are considering some poset $P$, we will often want to consider some subset $Q$. It is clear that we can form the poset $(Q,\leq)$ by defining $x \leq y$ in $Q$ iff $x \leq y$ in $P$. In this case, $Q$ is said to have \emph{inherited} the order from $P$, or we say $Q$ has the \emph{induced order}.
+Given a poset $P$, we will often want to consider some subset $Q$. It is clear that we can form the poset $(Q,\leq)$ by defining $x \leq y$ in $Q$ iff $x \leq y$ in $P$. In this case, $Q$ is said to have \emph{inherited} the order from $P$, or we say $Q$ has the \emph{induced order}.
 
 \begin{example} \label{ex:numbersets} 
 Number sets such as $\mathbb{N}, \mathbb{R}, \mathbb{Q},$ etc., as well as their subsets, all form ordered sets with the standard definition of $\leq$.
@@ -156,10 +165,27 @@ Throughout this report, we wish to think of these ordered sets in a more generic
 
 \begin{definition}
 An \emph{order-isomorphism} between two posets $P$ and $Q$ is a bijective map $\phi:P \to Q$ such that for $x,y \in P$
-$$x\leq y \iff \phi(x) \leq \phi(y).$$
+\begin{equation}\label{eq:isomorphismOrderCondition}
+x\leq y \iff \phi(x) \leq \phi(y).
+\end{equation}
 
 When discussing ordered sets we will often drop the \emph{order} prefix and simply label them isomorphic. Thus, if such a map exists for $P$ and $Q$, we say they are isomorphic and notate it as $P \cong Q$.
 \end{definition}
+
+\begin{proposition}
+The inverse of an isomorphism is also an isomorphism.
+\end{proposition}
+\begin{proof}
+Let $\phi: P \to Q$ be an order-isomorphism. Since $\phi$ is bijective, 
+its inverse $\phi^{-1}: Q \to P$ exists and is also bijective. It remains 
+to show that $\phi^{-1}$ also satisfies the order condition in (\ref{eq:isomorphismOrderCondition}). Let $a, b \in Q$. Since $\phi$ 
+is surjective, there exist $x, y \in P$ such that $\phi(x) = a$ and 
+$\phi(y) = b$. Then
+$$a \leq b \iff \phi(x) \leq \phi(y) \iff x \leq y 
+\iff \phi^{-1}(a) \leq \phi^{-1}(b),$$
+where the second equivalence follows from $\phi$ being an order-isomorphism. 
+Thus $\phi^{-1}$ is an order-isomorphism.
+\end{proof}
 
 \begin{proposition}
 Given two finite chains $P$ and $Q$, we have $$P \cong Q \iff |P| = |Q|.$$
@@ -194,22 +220,14 @@ x \le y \implies \phi(x) \le \phi(y).
 This is the more general kind of map that includes order-isomorphisms. Specifically, it is not required for $\phi$ to be bijective, nor does the converse of (\ref{eq:orderpreservingline}) need to be true.
 \end{definition}
 
-\begin{definition}
- 
-\end{definition}
+\section{Dependency Posets}
 
-\subsection{Dependency Posets}
-
-Consider our running example build system. The tasks laid out earlier, conveniently labelled with letters $A$-$H$, can be combined into a single set $S$ with modules,
+Consider our running example build system. The tasks laid out in Section \ref{sec:caseStudyIntro}, conveniently labelled with letters $A$-$H$, can be combined into a single set $S$ with modules,
 $$S=\{A,B,C,D,E,F,G,H\}.$$
 Now we can equip this set with the partial order $x < y$ if and only if \emph{$x$ is a direct (or indirect) dependency of $y$} as detailed in the introduction.
 
-\begin{proposition}
-    The pair $(P,\leq)$ defined this way creates a poset.
-    \begin{proof}
-        Reflexivity holds because every module trivially depends on itself (we may include this as a convention). Antisymmetry holds because if $x \neq y$, $x < y$, and $y < x$, then there is a directed cycle in the dependency graph, which we assume does not occur in a well-formed build system. Transitivity follows intuitively from how dependencies work.
-    \end{proof}
-\end{proposition}
+Setup in this way, $(P,\leq)$ creates a poset. Reflexivity holds because every module trivially depends on itself (we may include this as a convention). Antisymmetry holds because if $x \neq y$, $x < y$, and $y < x$, then there is a directed cycle in the dependency graph, which we assume does not occur in a well-formed build system. Transitivity holds since dependency is transitive by nature: 
+if $x \leq y$ and $y \leq z$, then $x$ depends on $z$, giving $x \leq z$.
 
 Given this result, we will find it easier when considering build systems to only examine this ordered set. This is because it encodes all of the information that we are concerned with and no more. Thus we will define it more formally.
 
@@ -260,9 +278,9 @@ We claim that $\preceq$ extends $\leq$, or in other words, if $x < y$ in $P$ and
 Therefore $\preceq$ is a linear extension of $(P,\leq)$.
 \end{proof}
 
-\subsection{Hasse Diagrams}
+\section{Hasse Diagrams}
 
-Going forward we will want a better way to depict ordered sets as currently our best method is simply writing out the relations between each individual element. Therefore we wish to introduce the convenient \emph{Hasse diagram}. First, however, me must define a useful relation related to the partial order.
+We will want a better way to depict ordered sets as currently our best method is simply writing out the relations between each individual element. Therefore we wish to introduce the convenient \emph{Hasse diagram}. First, however, me must define a useful relation related to the partial order.
 
 \begin{definition} 
     For two elements $x,y \in P$, we say $y$ \emph{covers} $x$, written as $x \lessdot y$ if $x < y$ and for any $z \in P$, $$x \leq z \leq y \implies x=z \quad \text{or} \quad y=z.$$
@@ -270,14 +288,12 @@ Going forward we will want a better way to depict ordered sets as currently our 
     For finite sets, it is clear that for any $x<y$ we can construct a path of elements such that $x \lessdot z \lessdot \dots \lessdot y$. However for finite sets such as $\mathbb{Q}$, there are no two elements that cover one another.
 \end{definition}
 
-\begin{definition} \textbf{Hasse Diagrams.} \quad
-A finite poset $P$ can be drawn visually on a plane in the form of a \textit{Hasse Diagram} by constructing a diagram that follows the following rules:
+With this, a finite poset $P$ can be drawn visually on a plane in the form of a \textit{Hasse Diagram} by constructing a diagram that follows the following rules:
 \begin{enumerate}[label=(\roman*)]
     \item All elements appear once, each within a circle on the page.
     \item If $x < y$ then $y$ is drawn vertically higher on the page than $x$.
     \item If $x \lessdot y$ then there is a straight line drawn from $x$ to $y$ that is uninterrupted by any other elements' circles.
 \end{enumerate}
-\end{definition}
 
 A Hasse diagram of a build system is simply the dependency tree that would often be used to model these systems, only with strict guidelines as to how it is drawn to prevent ambiguity.
 
@@ -388,9 +404,9 @@ Figure \ref{fig:cleanDiagrams} includes two diagrams of the same poset consistin
 \caption{Two drawings of the same poset: a clean Hasse diagram and a valid but messy embedding with intersecting edges.} \label{fig:cleanDiagrams}
 \end{figure}
 
-Moving forward, if a poset's structure needs to be defined explicitly, we can use a Hasse diagram rather than listing all relationships between elements as we have done up to here.
+If a poset's structure needs to be defined explicitly, we can use a Hasse diagram rather than listing all relationships between elements as we have done up to here.
 
-\subsubsection{The Hasse Diagram of $S$}
+\subsection*{The Hasse Diagram of $S$}
 
 We can greatly improve our understanding of our case study by drawing out the Hasse diagram generated by $S$. Therefore we depict it below in Figure \ref{fig:SDiagram}. The diagram makes it much easier to see that $A$, $B$, and $C$ are minimal elements as claimed earlier.
 
@@ -420,7 +436,7 @@ every node/.style={ circle, draw, inner sep=1.5pt }, line width=0.6pt]
 \caption{Hasse Diagram of $S$} \label{fig:SDiagram}
 \end{figure}
 
-\subsection{Down-sets}
+\section{Down-sets}
 
 When analysing build systems it is common to look at certain modules and, say, look at the process of one particular module, $X$, alone. In this case you should consider all modules that $X$ depends on and ignore the rest. We formalise this with the \emph{down-set}.
 
@@ -434,7 +450,7 @@ We are often concerned specifically with down-sets generated by single elements.
 \end{definition}
 
 \begin{example}
-The following are all valid down-sets of the poset, $P$, depicted in Figure \ref{fig:cleanDiagrams}:
+The following are a few valid down-sets of the poset, $P$, depicted in Figure \ref{fig:cleanDiagrams}:
 
 \begin{enumerate}[label=(\roman*)]
     \item $\down a = \{ a \}$,
@@ -458,7 +474,7 @@ If $S$ is a feasible partial build state, then whenever $x \in S$ and $y \leq x$
 Conversely, if $S$ is a down-set, then whenever $x \in S$ and $y \leq x$, we have $y \in S$. Thus all dependencies of any built module are included in $S$, so $S$ represents a feasible partial build state.
 \end{proof}
 
-Further throughout this project, we will want to look at the family of all down-sets of some poset $P$; we will notate this as $\mathcal{O}(P)$ going forward and treat is as a poset of its own, ordered by inclusion.
+Further throughout this report, we will want to look at the family of all down-sets of some poset $P$; we will notate this as $\mathcal{O}(P)$ going forward and treat is as a poset of its own, ordered by inclusion.
 
 \begin{example} \label{ex:chainDownsets}
 If a poset $C_n$ is a finite chain with size $n$, then $\mathcal{O}(C_n) \cong C_{n+1}$. This is because each element of $C_n$ maps to a unique down-set and then there is also the empty set $\varnothing$, which vacuously is a valid down-set.
@@ -483,7 +499,7 @@ by definition of down-sets and since $x \le y$.
 Proposition \ref{prop:downsetsPreserveOrder} is a good example of an order-preserving map that is not an isomorphism. In fact if you take any finite poset $(P,\le)$, then we can say $|P| \le |\mathcal{O}(P)|$ as for all distinct $x \in P$ there exists a distinct $\down x \in \mathcal{O} (P)$ and then there is also $\varnothing \in \mathcal{O}(P)$. Therefore no map from $P$ to $\mathcal{O} (P)$ can be surjective. 
 \end{remark}
 
-\subsubsection{Down-sets of $S$}
+\subsection*{Down-sets of $S$}
 
 We return again to our case study and consider the partial build states of the system. We also can contextualise the usefulness of down-sets by demonstrating when they would have practical applications. Consider for example the element $H \in S$ has the principal down-set
 $$ \down H = \{ A,B,C,D,H \}. $$
@@ -560,18 +576,18 @@ We will also use our case study to help better understand the poset of down-sets
 \caption{Comparison between $S$ and $\mathcal O (S)$} \label{fig:downsetsOfS}
 \end{figure}
 
-\section{Lattices}
+\chapter{Lattices}
 
 We now turn to the notion of a lattice. In our narrative, lattices will model the space of partial build states under combination and intersection. We begin by first introducing the operations $\meet$ and $\join$ and exploring the properties that emerge from them. We will then define lattices and prove a few theorems that will be built on in later chapters. Finally we will pick out a certain class of elements, the \emph{join-irreducibles}, that arise in lattices that will be a necessary prerequisite to construct the relationship outlined in Birkhoff's representation theorem.
 
-\subsection{Bounds, Meet, and Join}
+\section{Bounds, Meet, and Join}
 
 \begin{definition}
 Let $(P,\leq)$ be a poset and let $S \subseteq P$.
 
-An element $u \in P$ is called an \emph{upper bound} of $S$ if $\forall\, x \in S,\; x \le u.$
+An element $u \in P$ is called an \emph{upper bound} of $S$ if for all $x \in S,\; x \le u.$
 
-An element $\ell \in P$ is called a \emph{lower bound} of $S$ if $\forall\, x \in S,\; \ell \le x.$
+An element $\ell \in P$ is called a \emph{lower bound} of $S$ if for all $x \in S,\; \ell \le x.$
 
 The set of all upper bounds of $S$ is denoted
 $$\mathrm{UB}(S) := \{\, u \in P \mid \forall x \in S,\; x \le u \,\},$$
@@ -584,12 +600,14 @@ $$\mathrm{LB}(S) := \{\, \ell \in P \mid \forall x \in S,\; \ell \le x \,\}.$$
 A \emph{least upper bound} (or \emph{supremum}) of $S$ is an element
 $u \in \mathrm{UB}(S)$ such that
 $$\forall\, v \in \mathrm{UB}(S),\; u \le v.$$
-If it exists, it is unique and is denoted $\sup S$.
+If it exists, it must be unique as a consequence of antisymmetry.
 
 Dually, a \emph{greatest lower bound} (or \emph{infimum}) of $S$ is an
 element $\ell \in \mathrm{LB}(S)$ such that
 $$\forall\, w \in \mathrm{LB}(S),\; w \le \ell.$$
-If it exists, it is unique and is denoted $\inf S$.
+If it exists, it must similarly be unique.
+
+Rather than considering all bounds, we will often only want to consider these and thus we define the notation of $\sup S$ and $\inf S$ to be the supremum and infimum of $S$, respectively, when they exist.
 \end{definition}
 
 We will find it useful to define notation to make dealing with suprema and infima easier and more visually apparent. This is done by introducing the very important \emph{meet} and \emph{join} notation, which will become the backbone of much of the work henceforth.
@@ -598,7 +616,7 @@ We will find it useful to define notation to make dealing with suprema and infim
 For two elements $a,b \in P$, we denote:
 $$a \vee b := \sup\{a,b\} \qquad \text{and} \qquad a \wedge b := \inf\{a,b\}.$$
 
-We refer to $a \join b$ as the \emph{join} of $a$ and $b$, and similarly we call $a \meet b$ the \emph{meet} of $a$ and $b$. When we wish to consider the suprema and infima of more than two elements we use the following notation instead: For some subset $S \subseteq L$,
+We refer to $a \join b$ as the \emph{join} of $a$ and $b$, and similarly we call $a \meet b$ the \emph{meet} of $a$ and $b$. To fit better with these new symbols we will also define matching notation for $\sup$ and $\inf$. That is, for all subset $S \subseteq L$,
 $$\bigvee S := \sup S \qquad \text{and} \qquad \bigwedge S := \inf S.$$
 \end{notation}
 
@@ -611,7 +629,7 @@ Figure \ref{fig:morePosetExamples} shows more examples of posets, with which \em
     \item And also $a \wedge b = a$ and $f \wedge f = f$.
 \end{itemize}
 
-While these examples show when meets and joins are defined, figures (\ref{fig:morePosetExamples}.2) and (\ref{fig:morePosetExamples}.3) show the two scenarios when $a \wedge b$ might not exist (and equivalently for $a \vee b$). In (\ref{fig:morePosetExamples}.2) both $c$ and $d$ are upper bounds for $a$ and $b$, but $c \ncmp d$ thus $a \vee b$ does not exist. Meanwhile in (\ref{fig:morePosetExamples}.3), the opposite occurs with $a$ and $b$ having no upper bounds at all, thus here $a \vee b$ doesn't exist either.
+While these examples show when meets and joins are defined, Figures (\ref{fig:morePosetExamples}.2) and (\ref{fig:morePosetExamples}.3) show the two scenarios when $a \wedge b$ might not exist (and equivalently for $a \vee b$). In (\ref{fig:morePosetExamples}.2) both $c$ and $d$ are upper bounds for $a$ and $b$, but $c \ncmp d$ thus $a \vee b$ does not exist. Meanwhile in (\ref{fig:morePosetExamples}.3), the opposite occurs with $a$ and $b$ having no upper bounds at all, thus here $a \vee b$ does not exist either.
 \end{example}
 
 \begin{figure}[h]
@@ -681,7 +699,7 @@ Let $(P,\leq)$ be a poset. Let $a,b,c \in P$, such that all meets and joins exis
     \item $a \meet b \leq a \leq a \join b$,
     \item $a \leq b \iff a \meet b=a$,
     \item $a \leq b \iff a \join b = b$,
-    \item $a \leq b \implies a \meet c \leq b \meet c, \quad$(Monotonicity)
+    \item $a \leq b \implies a \meet c \leq b \meet c \quad$(Monotonicity),
     \item $a \leq b \implies a \join c \leq b \join c$.
 \end{enumerate}
 \end{theorem}
@@ -702,25 +720,7 @@ $(iv)$: If $a \le b$, then $a \meet c \le a \le b$ and $a \meet c \le c$, so $a 
 $(v)$: If $a \le b$, then $b \join c \ge b \ge a$ and $b \join c \ge c$, so $b \join c$ is a greater bound of $\{a,c\}$, hence $a \join c \le b \join c$.
 \end{proof}
 
-% \begin{proposition}
-% Let $(P,\le)$ be a poset in which the meets below exist. For any $a,b,c\in P$,
-% $$
-% (a \wedge b)\wedge c \;=\; a \wedge (b \wedge c).
-% $$
-% \end{proposition}
-% \begin{proof}
-% Let $m_1 := (a\wedge b)\wedge c$ and $m_2 := a\wedge (b\wedge c)$.
-
-% Then $m_1 \le a\wedge b$ and $m_1 \le c$, so $m_1 \le a$, $m_1 \le b$, and $m_1 \le c$.
-% Hence $m_1 \le b\wedge c$, and therefore $m_1 \le a$ and $m_1 \le b\wedge c$, i.e.\ $m_1 \le m_2$.
-
-% Similarly, $m_2 \le a$ and $m_2 \le b\wedge c$, so $m_2 \le a$, $m_2 \le b$, and $m_2 \le c$.
-% Hence $m_2 \le a\wedge b$, and therefore $m_2 \le a\wedge b$ and $m_2 \le c$, i.e.\ $m_2 \le m_1$.
-
-% By antisymmetry, $m_1=m_2$.
-% \end{proof}
-
-\subsection{Definition and Basics}
+\section{Definition and Basics}
 
 With these definitions, we are finally ready to define our primary mathematical structure, the \emph{lattice}.
 
@@ -735,17 +735,19 @@ In Figure \ref{fig:morePosetExamples} neither (\ref{fig:morePosetExamples}.2) no
 \end{example}
 
 \begin{example}
-All chains are lattices and all antichains are not lattices.
+Let $P$ be a poset with at least $2$ distinct elements. If $P$ is a chain then it is a lattice and if $P$ is an antichain then it is not a lattice.
 \end{example}
 
 \begin{proposition} \label{thm:latticeMaxes}
-All finite lattices have a unique maximal and minimal element.
+All finite lattices have a unique maximal and unique minimal element.
 \end{proposition}
 \begin{proof}
-Let $(P, \leq)$ be a finite lattice. As it is finite it must have at least one maximal element. As for uniqueness, let $x,y \in P$ be maximal elements and consider $x \vee y$ (which must exist as $P$ is a lattice). By definition $x \vee y \geq x$, but since $x$ is maximal then we must have $x \vee y = x$. However, by symmetry, we also have $x \vee y = y$, thus $x = y$.
+Let $(P, \leq)$ be a non-empty finite lattice. As it is finite it must have at least one maximal element. As for uniqueness, let $x,y \in P$ be maximal elements and consider $x \vee y$ (which must exist as $P$ is a lattice). By definition $x \vee y \geq x$, but since $x$ is maximal then we must have $x \vee y = x$. However, by symmetry, we also have $x \vee y = y$, thus $x = y$.
 
 The proof for minimal elements is equivalent.
 \end{proof}
+
+Note also that, if it exists, the unique maximal element of some poset $P$ is also greatest in $P$. This is because if there were some $x \in P$  incomparable to it, we could not have uniqueness, so it must be comparable to all elements of $P$ and is therefore greatest. Similarly, a unique minimal of $P$ element must also be least in $P$.
 
 \begin{definition}
 A lattice $(L,\le)$ is \emph{complete}, if for all $S \subseteq L$ both $\bigvee S$ and $\bigwedge S$ exist in $L$.
@@ -761,7 +763,7 @@ If $S=\varnothing$, define $\bigvee S := \bot$, which exists by Proposition \ref
 $$U := \{u \in L \mid (\forall s\in S)\; s \le u\}.$$
 Since $L$ has a top element $\top$, we have $U\neq \varnothing$. Also $U$ is finite, so it has a minimal element $m$.
 
-We claim $m$ is the least upper bound of $S$. Let $u\in U$ be any upper bound. Since $L$ is a lattice, $m\wedge u$ exists. We then note that that for each $s\in S$ we have $s\le m$ and $s\le u$. Therefore we also deduce $m\wedge u$ is still an upper bound of $S$, hence $s\le m\wedge u$. Thus $m\wedge u \in U$. By minimality of $m$ in $U$, we must have $m \le m\wedge u$, and always $m\wedge u \le m$ by Theorem \ref{thm:connectingLemma}, so $m = m\wedge u$ and therefore $m \le u$.
+We claim $m$ is the least upper bound of $S$. Let $u\in U$ be any upper bound. Since $L$ is a lattice, $m\wedge u$ exists. We then note that that for each $s\in S$ we have $s\le m$ and $s\le u$. Therefore we also deduce $m\wedge u$ is still an upper bound of $S$, hence $s\le m\wedge u$ and $m\wedge u \in U$. We have $m\wedge u \le m$ by Theorem \ref{thm:connectingLemma}, and then with minimality of $m$ in $U$, we must have $m = m\wedge u$ and therefore $m \le u$.
 
 So $m$ is an upper bound of $S$ lying below every upper bound, i.e.\ $m=\bigvee S$ exists.
 \end{proof}
@@ -873,7 +875,7 @@ so $z \le x \wedge y$. Hence $x \wedge y$ is the greatest lower bound.
 Finally, the statement for $x \vee y$ follows dually.
 \end{proof}
 
-This equivalence between the order relation and these binary operations will be used repeatedly. Throughout this project we will continue to, both,
+This equivalence between the order relation and these binary operations will be used repeatedly. Throughout this report we will continue to, both,
 \begin{itemize}
     \item think of a lattice as a poset in which binary meets and joins exist, and
     \item think of a lattice as an algebra $(L,\wedge,\vee)$ satisfying the identities above.
@@ -881,7 +883,7 @@ This equivalence between the order relation and these binary operations will be 
 
 Later we will examine how these identities constrain the structure of finite lattices, and how additional identities, such as distributivity, further restrict the possible configurations.
 
-\subsection{Lattice Maps}
+\section{Lattice Maps}
 
 Similarly to posets, we will often want to compare two lattices to see if they have the same structure. Therefore we extend the concept of isomorphism to lattices.
 
@@ -896,15 +898,26 @@ $$
 Similarly to posets, if there exists such an isomorphism we write $L \cong M$.
 \end{definition}
 
+\begin{proposition}
+The inverse of a lattice isomorphism is an isomorphism.
+\end{proposition}
+\begin{proof}
+Let $\varphi: L \to M$ be a lattice isomorphism. Since $\varphi$ is bijective,  its inverse $\varphi^{-1}: M \to L$ exists and is also bijective. It remains  to show that $\varphi^{-1}$ preserves meet and join. Let $a, b \in M$. Since  $\varphi$ is surjective, there exist $x, y \in L$ such that $\varphi(x) = a$  and $\varphi(y) = b$. Then
+$$\varphi^{-1}(a \meet b) = \varphi^{-1}(\varphi(x) \meet \varphi(y)) 
+= \varphi^{-1}(\varphi(x \meet y)) = x \meet y 
+= \varphi^{-1}(a) \meet \varphi^{-1}(b),$$
+where the second equality follows from $\varphi$ being a lattice isomorphism.  The proof that $\varphi^{-1}$ preserves join is analogous. Thus $\varphi^{-1}$ is a lattice isomorphism.
+\end{proof}
+
 Constructing lattice isomorphisms is key to Birkhoff's theorem, but we will frequently not want to make such statements about an entire lattice. Specifically in Chapter 4, we will be find that much can be said about a lattice by analysing smaller lattice structures contained within the greater lattice, we call these \emph{sublattices.}
 
 \begin{definition}
-Let $L$ be a lattice. We say $M$ is a sublattice of $L$ if $M$ is non-empty,  $M \subseteq L$, and $M$ is closed under the meet and join operations of $L$. Formally we must have for all $x,y\in M$
+Let $L$ be a lattice. We say $M$ is a sublattice of $L$ if $M \subseteq L$ and $M$ is closed under the meet and join operations of $L$. Formally we must have for all $x,y\in M$
 $$x \meet y \in M \qquad \text{and} \qquad x \join y \in M.$$
 \end{definition}
 
 \begin{example}
-We point out that while subposets exist, they require very little additional structure as there are no issues with simply taking the subset of a poset and attaching the induced order. However, due to the structural requirements of lattices, constructing a sublattice is less trivial than taking a subset.
+We point out that any subset of a poset is itself a poset with the induced order. However, due to the structural requirements of lattices, not all subsets are valid sublattices.
 
 Figure \ref{fig:sublatticesExample} depicts the same lattice 4 times, each with a different subset of the elements filled in. Any singleton subset is a sublattice as it always satisfies the meet and join closure and therefore (\ref{fig:sublatticesExample}.1) shows a sublattice. (\ref{fig:sublatticesExample}.2) also shows a sublattice as all meets and joins are contained in the subset. Neither (\ref{fig:sublatticesExample}.3) nor (\ref{fig:sublatticesExample}.4) show sublattices as the former subset doesn't satisfy the lattice requirements immediately and in the latter, the omitted element is the meet of the two elements immediately above it.
 \end{example}
@@ -993,7 +1006,7 @@ Figure \ref{fig:sublatticesExample} depicts the same lattice 4 times, each with 
 \caption{Examples of sublattices} \label{fig:sublatticesExample}
 \end{figure}
 
-\subsection{Lattice of Partial Build States}
+\section{Lattice of Partial Build States}
 
 We now return to the concept of partial build states, specifically to $\mathcal{O}(P)$ given some dependency poset $P$. We want to connect this to the notion of lattices, meets, and joins. Ideally, we want $A \vee B$ to represent the smallest partial build with all modules from $A$ and $B$ completed, and we want $A \wedge B$ to represent the completed modules common to both $A$ and $B$.
 
@@ -1030,9 +1043,9 @@ If $x\in A\cap B$ and $y\le x$, then $x\in A$ and $x\in B$, therefore, since $A$
 Therefore as $\wedge$ and $\vee$ are closed in $\mathcal{O}(P)$, we deduce that $\mathcal{O}(P)$ is a lattice as claimed.
 \end{proof}
 
-With this powerful theorem we will be able to apply all discoveries made about lattices to our interest of partial build states. For example, the result yielded in Proposition \ref{thm:latticeMaxes} can be interpreted as all build systems will have a unique beginning (The empty set with no modules yet completed) and a unique final point (The entire set of all modules, all completed).
+We henceforth refer to $\mathcal O (P)$ as the \emph{down-set lattice} of the poset $P$. With this powerful theorem we will be able to apply all discoveries made about lattices to our interest of partial build states. For example, the result yielded in Proposition \ref{thm:latticeMaxes} can be interpreted as all build systems will have a unique beginning (The empty set with no modules yet completed) and a unique final point (The entire set of all modules, all completed).
 
-\subsection{Irreducible Elements}
+\section{Irreducible Elements}
 
 To prepare for Birkhoff's representation theorem, we need to focus on certain special elements of a lattice.
 
@@ -1106,13 +1119,13 @@ Given some lattice $L$, we define $\mathcal{J}(L)$ to be the set of all join-irr
 
 It is important to distinguish carefully between the lattice structure on $L$ and the induced order structure on $\mathcal{J}(L)$. The set $\mathcal{J}(L)$ need not be closed under $\vee$ or $\wedge$, and therefore is not, in general, a sublattice of $L$. We are using only the order relation, not the algebraic operations, when we regard $\mathcal{J}(L)$ as a poset.
 
-\section{Further Lattice Properties}
+\chapter{Further Lattice Properties}
 
 We have seen that the lattice operations $\wedge$ and $\vee$ demonstrate particular characteristics that make them useful to us, in particular, in Theorem \ref{thm:connectingLemma} and Theorem \ref{thm:meetJoinProperties}. However these properties are primarily concerning the operations individually. Thus, it is natural to ask how these two operations interact together.
 
 In general, we find that it is not necessary for there to be a simple relationship between $\wedge$ and $\vee$. However, there are certain classes of lattices that do exhibit a more regular connection between the two where additional identities hold. Two of the most important are \emph{modularity} and \emph{distributivity}.  These conditions restrict how meets and joins interact with one another. We begin with \emph{modularity}.
 
-\subsection{Modularity}
+\section{Modularity}
 
 \begin{definition}
 Let $(L,\wedge,\vee)$ be a lattice.  We say that $L$ is \emph{modular} if for
@@ -1392,7 +1405,7 @@ $A,B,C\in\mathcal F$ with $A\subseteq C$. Hence $(\mathcal F,\cap,\cup)$ is modu
 Let $L$ be a lattice. $\mathcal{O}(L)$ is modular.
 \end{corollary}
 
-\subsection{Distributivity}
+\section{Distributivity}
 
 Modularity is already a strong structural constraint, but an even stronger
 condition is \emph{distributivity}.
@@ -1435,6 +1448,34 @@ However in arithmetic, multiplication distributes over addition, but not the oth
 
 It is now worth illustrating distributivity by examining a few representative finite lattices.
 
+\begin{example} \label{ex:m3}
+As we did for modularity, we will introduce a particularly important lattice that is an example of non-distributivity. This lattice, $\mathbf{M}_3$, is known as the \emph{diamond} and can be seen depicted in Figure \ref{fig:m3}. Given this lattice, consider the following:
+$$a \meet (b \join c)=a \meet \top = a,$$
+$$(a\meet b)\join(a\meet c)=\bot \join \bot=\bot.$$
+
+As these are unequal, we have that $\mathbf{M}_5$ is not distributive.
+\end{example}
+
+\begin{figure}[h]
+\centering
+\begin{subfigure}{0.32\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.1,
+  every node/.style={ circle, draw, minimum size=6mm, inner sep=0pt },
+  line width=0.6pt]
+\node (bot) at (0,0) {$\bot$};
+\node (a) at (-1,1) {$a$};
+\node (b) at (0,1) {$b$};
+\node (c) at (1,1) {$c$};
+\node (top) at (0,2) {$\top$};
+\draw (bot)--(a)--(top);
+\draw (bot)--(b)--(top);
+\draw (bot)--(c)--(top);
+\end{tikzpicture}
+\end{subfigure}
+\caption{$\mathbf{M}_3$ Lattice} \label{fig:m3}
+\end{figure}
+
 \begin{proposition} \label{thm:distributiveChains}
 All chains are distributive.
 \end{proposition}
@@ -1468,46 +1509,11 @@ which is exactly the modular identity.
 No finiteness assumption is required. The only property used is the distributive law and basic lattice operation relationships. Therefore every distributive lattice is modular.
 \end{proof}
 
-\begin{corollary} \label{thm:notModularThenNotDistributive}
-If a lattice is not modular, then it is not distributive.
-\end{corollary}
-\begin{proof}
-Simply the contrapositive of Proposition \ref{thm:distributivityMeansModularity}
-\end{proof}
-
 \begin{remark}
-Proposition \ref{thm:distributivityMeansModularity} provides an alternative proof to Proposition \ref{thm:distributiveChains} and Corollary \ref{thm:notModularThenNotDistributive} provides an alternative proof to Example \ref{ex:n5NotDistributive}.
+This means that Proposition \ref{thm:distributivityMeansModularity} provides an alternative proof to Proposition \ref{thm:distributiveChains} and its contrapositive provides an alternative proof for Example \ref{ex:n5NotDistributive}.
 \end{remark}
 
-\begin{example} \label{ex:m3}
-As we did for modularity, we will introduce a particularly important lattice that is an example of non-distributivity. This lattice, $\mathbf{M}_3$, is known as the \emph{diamond} and can be seen depicted in Figure \ref{fig:m3}. Given this lattice, consider the following:
-$$a \meet (b \join c)=a \meet \top = a,$$
-$$(a\meet b)\join(a\meet c)=\bot \join \bot=\bot.$$
-
-As these are unequal, we have that $\mathbf{M}_5$ is not distributive.
-\end{example}
-
-\begin{figure}[h]
-\centering
-\begin{subfigure}{0.32\textwidth}
-\centering
-\begin{tikzpicture}[scale=1.1,
-  every node/.style={ circle, draw, minimum size=6mm, inner sep=0pt },
-  line width=0.6pt]
-\node (bot) at (0,0) {$\bot$};
-\node (a) at (-1,1) {$a$};
-\node (b) at (0,1) {$b$};
-\node (c) at (1,1) {$c$};
-\node (top) at (0,2) {$\top$};
-\draw (bot)--(a)--(top);
-\draw (bot)--(b)--(top);
-\draw (bot)--(c)--(top);
-\end{tikzpicture}
-\end{subfigure}
-\caption{$\mathbf{M}_3$ Lattice} \label{fig:m3}
-\end{figure}
-
-\subsection{The $\mathbf{M}_3$-$\mathbf{N}_5$ Theorem}
+\section{The $\mathbf{M}_3$-$\mathbf{N}_5$ Theorem}
 
 We have so far encountered the lattices $\mathbf{M}_3$ and $\mathbf{N}_5$ as concrete witnesses of non-distributivity and non-modularity, respectively. 
 It turns out that these two examples are not accidental. In a precise sense, they are the only finite obstructions to these qualities.
@@ -1519,6 +1525,7 @@ If a lattice $L$ is not modular, then it contains a sublattice isomorphic to $\m
 \end{proposition}
 
 \begin{proof}
+\footnote{While proofs of this result can be found in other works, for example both \cite[Theorem 4.10]{Birkhoff} and \cite[Theorem 4.3]{Blyth}, the level of detail presented in those differs substantially from what follows. The proof presented here is original in its construction, building from first principles and making every intermediate step and assumption explicit.}
 Since $L$ is not modular, there exist $x,y,z \in L$ with $x \le z$ such that the modular identity fails:
 $$x \join (y \meet z) \neq (x \join y) \meet z.$$
 
@@ -1543,14 +1550,14 @@ However given that $L$ is a lattice, all meets and joins of elements of $L$ must
 \begin{equation*}
 \begin{aligned}
 p \join z &= (x \join (y \meet z)) \join z \\
-&= x \join ((y \meet z) \join z) &&\text{(By Associativity)} \\
-&= x \join z &&\text{(By Absorption)} \\
+&= x \join ((y \meet z) \join z) &&\text{(By associativity)} \\
+&= x \join z &&\text{(By absorption)} \\
 &=z &&\text{(As $x \le z$)} \\
 &\Rightarrow p \le z. \\
 \\
 q\meet x &=((x \join y) \meet z) \meet x \\
-&=((y \join x)\meet x)\meet z &&\text{(By Associativity)} \\
-&=x \meet z &&\text{(By Absorption)} \\
+&=((y \join x)\meet x)\meet z &&\text{(By associativity)} \\
+&=x \meet z &&\text{(By absorption)} \\
 &=x &&\text{(As $x \le z$)} \\
 &\Rightarrow x \le q.
 \end{aligned}
@@ -1558,11 +1565,9 @@ q\meet x &=((x \join y) \meet z) \meet x \\
 
 We also have both $x \le x \join (y \meet z) = p$ and $z \ge z \meet (x \join y) = q$. This gives us the following inequalities:
 $$x \le p \le z \qquad \text{and} \qquad x \le q \le z.$$
-
 Therefore, as we know that $p\ne q$, we deduce that $x \ne z$, and more specifically, $x < z$.
 
 We also have $y \meet z \le y \implies p= x \join (y \meet z) \le x \join y$, where we use the monotonicity of $\join$. Therefore since we have both $p \le x \join y$ and $p \le z$, we deduce $p \le (x \join y)\meet z=q$, and therefore we must have $p < q$. With this we can now update our Hasse diagram.
-
 \begin{center}
 \begin{tikzpicture}[scale=1.1,
   every node/.style={ circle, draw, minimum size=6mm, inner sep=0pt },
@@ -1572,7 +1577,6 @@ We also have $y \meet z \le y \implies p= x \join (y \meet z) \le x \join y$, wh
 \draw (p)--(q);
 \end{tikzpicture}
 \end{center}
-
 At this stage, we have only deduced the strict inequality $p<q$ and the existence of elements $x$ and $z$ satisfying
 $$x \le p < q \le z \qquad \text{and} \qquad x<z.$$
 In particular, it is still possible that $x=p$ and $z=q$, so the above Hasse diagram does not yet force any new labelled elements besides $p$ and $q$.
@@ -1590,7 +1594,6 @@ y \le q &\implies y \le (x\join y) \meet z \\
 &\implies x \le y \le z.
 \end{aligned}
 \end{equation*}
-
 However, then if we use this chain of inequalities to simplify both $p$ and $q$ from their definitions, we have
 $$p=x \join (y \meet z)=x \join y = y \qquad \text{and}
 \qquad q=(x\join y) \meet z=y\meet z = y.$$
@@ -1607,9 +1610,7 @@ y \ge p &\implies y \ge x\join (y \meet z) \\
 &\implies x \le y \le z.
 \end{aligned}
 \end{equation*}
-
-This of course is the same contradiction as before and thus we similarly conclude that $y \ngeq p$. Now by combining the statements $y \ngeq p$ and $y \nleq q$, we can in fact conclude that $y \ncmp p$ and $y \ncmp q$. This now gives enough information to update our diagram.
-
+This is the same contradiction as before and thus we similarly conclude that $y \ngeq p$. Now by combining the statements $y \ngeq p$ and $y \nleq q$, we can in fact conclude that $y \ncmp p$ and $y \ncmp q$. This now gives enough information to update our diagram.
 \begin{center}
 \begin{tikzpicture}[scale=1.1,
   every node/.style={ circle, draw, minimum size=6mm, inner sep=0pt },
@@ -1620,9 +1621,7 @@ This of course is the same contradiction as before and thus we similarly conclud
 \draw (p)--(q);
 \end{tikzpicture}
 \end{center}
-
 Our final step is to use the fact that these elements must be closed under lattice operations and thus both $b:=y \join q$ and $a:=y \meet p$ must exist inside $L$, and can be added to complete the diagram.
-
 \begin{center}
 \begin{tikzpicture}[scale=1.1,
   every node/.style={ circle, draw, minimum size=6mm, inner sep=0pt },
@@ -1636,8 +1635,7 @@ Our final step is to use the fact that these elements must be closed under latti
 \draw (a)--(y)--(b);
 \end{tikzpicture}
 \end{center}
-
-This of course is the Hasse diagram of $\mathbf{N}_5$ and therefore we finally conclude that given only the assumption that $L$ is not modular, there we can find 5 elements of $L$ that form a sublattice isomorphic to $\mathbf{N}_5$ as we wished to prove.
+This gives us the Hasse diagram of $\mathbf{N}_5$ and therefore we finally conclude that given only the assumption that $L$ is not modular, there we can find 5 elements of $L$ that form a sublattice isomorphic to $\mathbf{N}_5$ as we wished to prove.
 \end{proof}
 
 \begin{remark}
@@ -1697,7 +1695,6 @@ Therefore
 &=(x\meet y)\join(x\meet z)\join(y\meet z).
 \end{aligned}
 \end{equation*}
-
 Thus, in every distributive lattice, the equality
 $$(x\join y)\meet(x\join z)\meet(y\join z)=(x\meet y)\join(x\meet z)\join(y\meet z)$$
 holds for all $x,y,z\in L$ as required.
@@ -1708,12 +1705,11 @@ If a lattice $L$ is modular but not distributive, then it contains a sublattice 
 \end{proposition}
 
 \begin{proof}
+\footnote{Similarly to the proof for Proposition \ref{prop:nonmodularContainsN5}, this proof is often given in much less detail and thus here we are as explicit as possible in all steps and assumptions.}
 We first note that by taking the contrapositive of Proposition \ref{prop:bigDistributiveIdentity}, we have the statement that, for some lattice $L$, if there exists $x,y,z\in L$ where
 $$(x\join y)\meet(x\join z)\meet(y\join z)
 \ne (x\meet y)\join(x\meet z)\join(y\meet z),$$
 then $L$ is not distributive. We will use this fact as the starting point in our proof.
-
-\medskip
 
 Define
 $$r := (x\meet y)\join(x\meet z)\join(y\meet z), \qquad s := (x\join y)\meet(x\join z)\meet(y\join z).$$
@@ -1731,7 +1727,6 @@ Since we have $r \ne s$, then we in fact have
 $$r<s.$$
 
 As this proof progresses we will again visualise the lattice as we progressively force further elements to exist. At this stage, we can only conclude that $L$ has at least $2$ distinct elements, namely $r$ and $s$.
-
 \begin{center}
 \begin{tikzpicture}[scale=1.1,
   every node/.style={ circle, draw, minimum size=6mm, inner sep=0pt },
@@ -1741,7 +1736,6 @@ As this proof progresses we will again visualise the lattice as we progressively
 \draw (r)--(s);
 \end{tikzpicture}
 \end{center}
-
 Our goal is to force three further elements strictly between $r$ and $s$ which together form the \emph{diamond} $\mathbf{M}_3$.
 
 We now define three candidates which are symmetric in $x,y,z$. They all must exist due to closure under $\meet$ and $\join$ in $L$, but it remains to us to prove they are distinct from one another and from $r$ and $s$. They are as follows,
@@ -1752,44 +1746,31 @@ b &:= (y \meet (x \join z)) \join (x \meet z), \\
 c &:= (z \meet (x \join y)) \join (x \meet y).
 \end{aligned}
 \end{equation*}
-
-
 We now show that each of $a,b,c$ lies in the interval $[r,s]$. We do this for $a$; the other cases are identical by symmetry. We therefore aim first to prove that $r \le a$.
 
 Observe that
 $$x\meet y \le x \le x\join z \qquad \text{and} \qquad x\meet y \le y \le y\join z.$$
 Hence $x\meet y \le y\join z$ and since we also have $x\meet y \le x$, we obtain
 $$x\meet y \le x \meet (y\join z) \le a.$$
-
 With similar reasoning we use both $x\meet z \le y\join z.$ and $x\meet z \le x$ to show
 $$x\meet z \le x \meet (y\join z) \le a.$$
-
 Finally, by definition of $a$ we have immediately,
 $$y\meet z \le a.$$
-
 Thus we have $a$ as an upper bound of the set $\{x\meet y, x\meet z,y\meet z\}$. By definition of $r$ as their join, we conclude
 $$r=(x\meet y)\join(x\meet z)\join(y\meet z) \le a.$$
 
-\medskip
-
 We now aim to prove $a \le s$, and we do this by separating its two join-summands: $x\meet (y \join z)$ and $y \meet z$.
-
 First, $x\meet (y\join z) \le x$, so
 $$x\meet (y\join z) \le x \le x\join y \qquad \text{and} \qquad x\meet (y\join z) \le x \le x\join z.$$
 Also $x\meet (y\join z) \le y\join z$ by definition of meet. Hence
 $$x\meet (y\join z) \le x\join y, \quad x\meet (y\join z) \le x\join z, \quad x\meet (y\join z) \le y\join z.$$
-
 Second, since $y\meet z \le y$ and $y\meet z \le z$, we have
 $$y\meet z \le y \le x\join y, \qquad y\meet z \le z \le x\join z,$$
 and trivially $y\meet z \le y\join z$. Thus
 $$y\meet z \le x\join y, \quad y\meet z \le x\join z, \quad y\meet z \le y\join z.$$
-
 Therefore both join-summands of $a$ are lower bounds of the set
 $\{x\meet y, x\meet z,y\meet z\}$. Hence their join $a$ is also a lower bound of these three elements. By definition of $s$ as their meet, we obtain
 $$a \le (x\join y)\meet(x\join z)\meet(y\join z)=s.$$
-
-\medskip
-
 Combining the two inequalities, we have shown
 $$r \le a \le s.$$
 
@@ -1800,7 +1781,6 @@ $$r \le b \le s \qquad \text{and} \qquad r \le c \le s.$$
 
 At this stage we have forced at least five named elements to exist, but we have not yet shown they are all distinct. With this as the goal we will primarily need to use modularity to rewrite each of $a,b,c$ into another form which will allow us to compute meets and joins symmetrically. Since $L$ is modular, whenever $u \le w$ we have
 $$u \join (v \meet w) = (u \join v)\meet w.$$
-
 We apply this with $u=y\meet z$, $v=x$, and $w=y\join z$. Note that $y\meet z \le y\join z$, so modularity gives
 \begin{equation*}
 \begin{aligned}
@@ -1836,10 +1816,8 @@ As for $y \meet z$, we know that by definition $y \meet z \le r < s$. The same i
 Now observe that since $x \meet (y \join z) \le x\join z$ (which we proved earlier), we can apply modularity to the following expression with $u=x \meet (y \join z)$ and $w=x \join z$:
 $$(x \meet (y \join z)) \join (y \meet (x \join z))
 = ((x \meet (y \join z)) \join y) \meet (x\join z).$$
-
 We then use modularity once more in the following way. Since $y \le y\join z$, we have
 $$(x \meet (y \join z)) \join y = (x \join y)\meet (y\join z).$$
-
 Therefore we have
 \begin{equation*}
 \begin{aligned}
@@ -1849,7 +1827,6 @@ Therefore we have
 &= s.
 \end{aligned}
 \end{equation*}
-
 This means we have
 $$a \join b =s \join (y \meet z) \join (x \meet z)=s,$$
 due to $y \meet z \le s$ and $x \meet z \le s$ as was mentioned earlier. Thus  we have $a\join b = s$ and by symmetry we also obtain
@@ -1865,11 +1842,9 @@ c&=(z \join (x\meet y)) \meet (x\join y).
 \end{equation*}
 Applying the same argument as above but with $\meet$ and $\join$ interchanged (and using modularity again in the required transposition step), we obtain
 $$a\meet b=r, \qquad a\meet c=r, \qquad b\meet c=r.$$
-
 Therefore we have now shown that the five elements $r,a,b,c,s$ satisfy
 $$r < s, \qquad a\join b=a\join c=b\join c=s, \qquad a\meet b=a\meet c=b\meet c=r.$$
 It remains only to check that these five elements are distinct.
-
 First, $r\ne s$ since $r<s$.
 If $a=r$, then $a\join b = r\join b=b$, but we already proved $a\join b=s$, hence $b=s$.
 But then $b\meet c = s\meet c=c$, contradicting $b\meet c=r$ and $r<s$. Therefore $a\ne r$.
@@ -1919,7 +1894,7 @@ This is merely a fusion of Proposition \ref{thm:distributivityMeansModularity}, 
 Before this theorem, the only way to confirm that a lattice $L$ was distributive was to check the distributive identity holds for all triplets $x,y,z \in L$. We now have a much easier way to check; however, it is still non-trivial to search for sublattices given some lattice $L$. It turns out that there exists an even better method for checking distributivity, and this method is, in fact, exactly laid out by Birkhoff's Representation Theorem.
 \end{remark}
 
-\subsection{Lattices of Sets}
+\section{Lattices of Sets}
 
 We now turn to an important class of examples.
 
@@ -1969,7 +1944,7 @@ If instead we consider $x \in D_1 \cap D_2$ with $y \le x$, then we have both $x
 Hence $\mathcal{O}(P)$ is closed under $\cap$ and $\cup$, and the lattice operations agree with those in $\mathcal{P}(P)$. Therefore since $\mathcal{P}(P)$ is distributive, so is $\mathcal{O}(P)$.
 \end{proof}
 
-\subsection{Interpreting $\mathbf{M}_3$ and $\mathbf{N}_5$ Through Our Case Study}
+\section{Interpreting $\mathbf{M}_3$ and $\mathbf{N}_5$ Through Our Case Study}
 
 Returning to our guiding example $S$, the lattice we ultimately care about is the lattice of feasible partial build states, namely $\mathcal O(S)$ ordered by inclusion. By Corollary \ref{cor:downsetsAreDistributive}, $\mathcal O(P)$ is always distributive, and therefore cannot contain $M_3$ or $N_5$ as a sublattice. In this subsection we aim to recontextualise the result of the previous theorem in the language of partial build states, and thus we will look to explain why we should expect $\mathbf{M}_3$ and $\mathbf{N}_5$ to be absent.
 
@@ -1984,7 +1959,7 @@ Now considering the lattice $\mathbf N_5$, we notice that it causes a similar co
 
 Here we have similarly deduced that neither $\mathbf{M}_3$ nor $\mathbf N_5$ could appear as the lattice of partial build states of a build system. However using this logic we would struggle to prove larger more conclusive results, therefore further justifying the importance of Theorem \ref{thm:m3n5}.
 
-\subsection{Poset Classifications}
+\section{Poset Classifications}
 
 From these propositions and examples, we can see modularity and distributivity as two progressive levels of strictness regarding the structure of lattices. In fact it can be helpful to visualise the separate classes of posets discussed up to this point. Figure \ref{fig:posetCirclesDiagram} shows a way to organise the different structures we have introduced.
 
@@ -2050,7 +2025,7 @@ From these propositions and examples, we can see modularity and distributivity a
 
 We first specify that Figure \ref{fig:posetCirclesDiagram} only depicts finite lattices. The reason for this will become clear shortly. We also must specify that only posets with at least 2 elements are considered. This is because the trivial sets $\varnothing$ and $\{0\}$ can be vacuously considered both a chain and an antichain simultaneously. Thus in order to make the diagram as simple and explanatory as possible, these edge cases are removed.
 
-In the diagram we primarily see the relationships we have slowly built up throughout this project i.e. Distributive lattices $\subset$ Modular lattices $\subset$ Lattices $\subset$ Posets. We also note that, as we have proved, all chains and down-set lattices are distributive. We also see there is an overlap between chains and down-set lattices due to Example \ref{ex:chainDownsets}, where the down-set of a chain is itself.
+In the diagram we primarily see the relationships we have slowly built up throughout this report i.e. (distributive lattices) $\subset$ (modular lattices) $\subset$ (lattices) $\subset$ (posets). We then use Corollary \ref{cor:downsetsAreDistributive} which showed all down-set lattices are distributive. Finally we use Example \ref{ex:chainDownsets} which demonstrated every finite chain is isomorphic to the down-set lattice of the chain with one element fewer. This means that all non-empty chains are also down-set lattices.
 
 Also labelled on the diagram is our case study dependency poset $S$ and both the demonstrative lattices used to show when modularity and distributivity do not hold, $\mathbf{N}_5$ and $\mathbf{M}_3$. We also include $\mathbf{M}_2$, introduced and depicted in Example \ref{ex:M2andOthers}, as an example of a down-set lattice that is not a chain. For reference we are taking $\mathbf{M}_2$ as isomorphic to the down-set of the antichain $\bar{\mathbf{2}}$.
 
@@ -2058,9 +2033,9 @@ We note that while $S$ is labelled, there is no region pertaining to dependency 
 
 The final labelled poset is $X$. A poset placed in such a place would be a distributive lattice that is not isomorphic to a down-set lattice. We label this lattice $X$ because we have so far not come across such a lattice. In fact, we will find that it is the case that no such example exists for finite lattices. This result is exactly what is proven by Birkhoff's theorem.
 
-\section{Birkhoff's Representation Theorem}
+\chapter{Birkhoff's Representation Theorem}
 
-\subsection{Outline and Further Motivation}
+\section{Outline and Further Motivation}
 
 Up to this point we have established the following:
 
@@ -2069,7 +2044,6 @@ Up to this point we have established the following:
     \item In the case of a dependency poset, $\mathcal O(P)$ models the collection of feasible partial build states.
     \item Join-irreducible elements $\mathcal{J}(L)$ capture essential structural information about a lattice $L$.
 \end{itemize}
-
 This naturally leads to the following question: Given a finite distributive lattice $L$, does there exist a poset $P$ such that $L \cong \mathcal{O}(P)$?
 
 Birkhoff's Representation Theorem answers this in the affirmative, and identifies exactly the poset of join-irreducible elements $\mathcal{J}(L)$, attached with the induced order from $L$. In particular, every finite distributive lattice can be realised as the lattice of down-sets of a suitably defined poset.
@@ -2078,11 +2052,9 @@ When strictly concerned with build structures, the importance of this relationsh
 
 Birkhoff’s theorem tells us that if this space of states forms a finite distributive lattice, then it necessarily arises from some underlying dependency poset, and moreover that this poset can be recovered in full as the poset of join-irreducible states. In other words, the individual modules and their precedence relations are not additional data, but they are encoded intrinsically in how partial states combine.
 
-\medskip
-
 As for our plan henceforth, in order to prove Birkhoff's theorem, we must first further develop our understanding of join irreducibles. We will specifically examine the join-irreducibles of down-set lattices and use that to build up to a map $\varphi: L \to \mathcal{O}(\mathcal{J}(L))$. We will then finally prove that $\varphi$ is an isomorphism allowing us to conclude the proof.
 
-\subsection{A Deeper Look at Join-Irreducibles}
+\section{A Deeper Look at Join-Irreducibles}
 
 We now examine join-irreducible elements more carefully, as they will form the bridge between an abstract distributive lattice and a concrete poset.
 
@@ -2107,14 +2079,14 @@ We can also discount the possibility of $m=\bot$ as then $m \le b$ and also cont
 \end{proof}
 
 \begin{definition} \label{def:joinDensity}
-Let $L$ be a lattice and $S \subseteq L$. We say that $S$ is join-dense in $L$ if for every $x \in L$,
+Let $L$ be a lattice and $S \subseteq L$. We say that $S$ is \emph{join-dense} in $L$ if for every $x \in L$,
 $$x = \bigvee \{ s \in S \mid s \leq x \}.$$
 
 In other words, $S$ is join-dense if every element of $L$ can be recovered as the join of all elements of $S$ lying below it.
 \end{definition}
 
 \begin{proposition}
-For some lattice $L$, if $S$ is join-dense in $L$ then any set $P$ such that $S \subseteq P \subseteq L$. $P$ is also join-dense.
+Let $L$ be a lattice. If $S$ is join-dense in $L$ then any set $P$, such that $S \subseteq P \subseteq L$, is also join-dense.
 \end{proposition}
 \begin{proof}
 Fix $x\in L$. Since $S$ is join-dense, we have
@@ -2155,8 +2127,6 @@ This of course implies $p=s$ and, in particular, $p \in D_1 \cup D_2$.
 
 Therefore we must have $p \in \down D_1$ or $p \in \down D_2$, which means we can say, without loss of generality, $p \in \down D_1$. Since $D_1$ is a down-set, $\down p \subseteq \down D_1$, so $D \subseteq D_1$. But also $D_1 \subseteq D$, hence $D = D_1$. Thus $D$ is join-irreducible.
 
-\medskip
-
 ($\Rightarrow$): Conversely, let $D$ be a join-irreducible down-set. As $D$ is join-irreducible, by definition we must have $D\neq\bot=\varnothing$, and thus $D$ must be non-empty. Since $D \subseteq P$ is finite, $D$ has at least one maximal element by Proposition \ref{thm:latticeMaxes}. We therefore choose some maximal element $p \in D$. We claim that $D = \down p$.
 
 If $p$ is the only maximal element in $D$ then we are done with $D=\down p$. Instead then, assume for contradiction that some other maximal element $q \in D$ exists with $p \ncmp q$. However, if this were true then we could construct $D$ with
@@ -2168,7 +2138,7 @@ Here, since we have both $D \ne \down(D \setminus q)$ and $D \ne \down q$, the c
 This previous theorem invites us to more closely consider the relationship between $x \in L$ and its corresponding principal down-set $\down x \in \mathcal{O}(L)$. In fact as there is a one-to-one relationship between the elements of $L$ and the join-irreducibles of $\mathcal{O}(L)$ (Which Theorem \ref{thm:downsetIrreduciblesArePDown} states are exactly the principal down-sets), we should look to create a bijective map. This leads us into the next steps towards Birkhoff's Theorem.
 \end{remark}
 
-\subsubsection{Join-density and $S$}
+\subsection*{Join-density and $S$}
 
 Proposition \ref{prop:JisJoinDense} shows that in a finite distributive lattice $L$, every element can be written as the join of the join-irreducible elements beneath it. In our running case study, where $L = \mathcal O(S)$ represents the feasible partial build states, this statement has a direct operational meaning.
 
@@ -2180,7 +2150,7 @@ In the context of dependency structures, these join-irreducible states correspon
 
 This observation explains why $\mathcal J(L)$ is the correct object to examine: it captures the fundamental units of progress from which the entire lattice is generated. In the next section, we will see that this is not merely heuristic — the poset $\mathcal J(L)$ in fact allows us to reconstruct $L$ itself.
 
-\subsection{Maps and Isomorphisms}
+\section{Maps and Isomorphisms}
 
 \begin{theorem} \label{thm:PisJOP}
 Let $P$ be a finite poset. The map $\psi:P \to \mathcal J(\mathcal O(P))$ defined by $\psi(x)=\down x$ is an isomorphism.
@@ -2204,7 +2174,6 @@ P\cong Q &\implies \mathcal{O}(P) \cong \mathcal{O}(Q) \quad\text{and} \\
 P\cong Q &\implies \mathcal{J}(P) \cong \mathcal{J}(Q).
 \end{aligned}
 \end{equation*}
-
 With this, let $L$ be a down-set lattice and thus let $P$ be the poset such that $L \cong \mathcal{O}(P)$. We have the following,
 
 \begin{equation*}
@@ -2449,7 +2418,6 @@ To prove this theorem we aim to move away from the context of down-sets and use 
 \proofstep{Step 1: $\varphi$ is well-defined.}
 
 Fix $x \in L$. If $j \in \varphi(x)$ and $i \in \mathcal J(L)$ with $i \le j$, then $i \le j \le x$, hence $i \in \varphi(x)$. Therefore $\varphi(x)$ is a down-set in $J(L)$, so $\varphi(x) \in \mathcal{O}(\mathcal J(L))$.
-
 Therefore $\varphi$ is well-defined and all that remains is to prove that $\varphi$ is an isomorphism.
 
 \proofstep{Step 2: $\varphi$ is injective.}
@@ -2465,20 +2433,15 @@ Hence $x = y$ and thus $\varphi$ is injective.
 Let $D \in \mathcal{O}(\mathcal J(L))$ and set
 $$x := \bigvee D.$$
 If $j \in D$, then $j \le \bigvee D=x$, so $j \in \varphi(x)$ and hence $D \subseteq \varphi(x)$.
-
 For the reverse inclusion, let $j \in \varphi(x)$, so $j \le \bigvee D$. Since $L$ is finite, $D$ is finite, so write $D=\{d_1,\dots,d_n\}$ and $x=d_1 \join \cdots \join d_n$.
-
 As we have $j \in \varphi(x) \subseteq \mathcal J(L)$ and $j \le d_1 \join \cdots \join d_n$, we can repeatedly apply Lemma \ref{lem:distributivityMeansJoinPrime} and find some $k$ such that $j \le d_k$.
-
 Then as $D$ is a down-set and $d_k \in D$, we conclude $j \in D$. Hence $\varphi(x)\subseteq D$, so $\varphi(x)=D$.
-
 Therefore we have for every $D \in \mathcal{O}(\mathcal J(L))$ there exists $x \in L$ with $\varphi(x)=D$.
 
 \proofstep{Step 4: $\varphi$ preserves meets.}
 
 Firstly, for all $x,y \in L$, we have
 $$\varphi(x \wedge y) = \varphi(x) \cap \varphi(y).$$
-
 With this, the step follows simply, as for $j \in J(L)$,
 $$
 j \in \varphi(x \wedge y)
@@ -2491,13 +2454,10 @@ $$
 
 We first note that
 $$\varphi(x) \join \varphi(x) =\down (\varphi(x) \cup \varphi(y)).$$
-
 Let $j \in \mathcal J(L)$. If $j \in \varphi(x) \join \varphi(x)$, then $j \le k$ for some $k \in \varphi(x)\cup \varphi(y)$, so $k \le x$ or $k \le y$, hence $j \le k \le x \join y$, and thus $j \in \varphi(x \join y)$. Therefore
 $$\down (\varphi(x)\cup \varphi(y)) \subseteq \varphi(x \join y).$$
-
 Conversely, if $j \in \varphi(x \join y)$, then $j \le x \join y$, so with Lemma \ref{lem:distributivityMeansJoinPrime} we have $j \le x$ or $j \le y$, i.e. $j \in \varphi(x)\cup \varphi(y) \subseteq \down(\varphi(x)\cup \varphi(y))$. Hence
 $$\varphi(x \join y) \subseteq \down(\varphi(x)\cup \varphi(y)).$$
-
 Therefore we have
 $$\varphi(x \join y) = \down (\varphi(x) \cup \varphi(y))=\varphi(x) \join \varphi(y),$$
 as required.
@@ -2515,20 +2475,20 @@ $$L \cong \mathcal{O}(P).$$
 Theorem \ref{thm:birkhoffs} demonstrates that every distributive lattice, $L$, is isomorphic to $\mathcal O (P)$ when $P=\mathcal{J} (L)$. The reverse direction simply follows directly from Corollary \ref{cor:downsetsAreDistributive}.
 \end{proof}
 
-\section{Conclusion}
+\chapter{Conclusion}
 
-We began this project with the aim of understanding how finite distributive lattices relate to partially ordered sets. Rather than presenting Birkhoff’s Representation Theorem in isolation, we developed the necessary structures and theorems step by step. Beginning with posets, introducing down-sets, constructing lattices, analysing modularity and distributivity, and isolating the role of join-irreducible elements allowed us to understand the importance of Birkhoff's theorem in full.
+We began this report with the aim of understanding how finite distributive lattices relate to partially ordered sets. Rather than presenting Birkhoff’s Representation Theorem in isolation, we developed the necessary structures and theorems step by step. Beginning with posets, introducing down-sets, constructing lattices, analysing modularity and distributivity, and isolating the role of join-irreducible elements allowed us to understand the importance of Birkhoff's theorem in full.
 
-\subsection{Next Steps}
+\section{Next Steps}
 
-As discussed in the introduction, the scope of this introduction was limited precisely to Birkhoff's theorem with non-required material placed to the side. In particular, finiteness was a forefront assumption used throughout this project. 
+As discussed in the introduction, the scope of this report was limited precisely to Birkhoff's theorem with non-required material placed to the side. In particular, finiteness was a forefront assumption used throughout this report. 
 
 Birkhoff’s theorem applies only to finite distributive lattices. For example, when the condition of finiteness is removed, it is possible that the set of join-irreducibles is not join-dense. Our proof for Birkhoff's theorem use the assumption of finiteness frequently and it does not hold up without this assumption.
 
 \begin{example}
 Consider the infinite lattice of \emph{finite subsets} of $\mathbb N$, or more formally,
 $$L:= \{ A \subseteq \mathbb N \mid A \; \text{is finite} \},$$
-attached with the usual order of inclusion and expect lattice operations of intersection and union. We can use Proposition \ref{prop:powersetSubsetIsDistributive}, as it does not depend on finiteness, to show that $L$ is distributive.
+attached with the usual order of inclusion and expect lattice operations of intersection and union. We can use Proposition \ref{prop:powersetSubsetIsDistributive}, as while $L$ itself is non-finite, it is still closed under finite intersections and unions (The intersection and union of two finite sets is also finite). Therefore $L$ is distributive.
 
 Consider the family of elements $\{\{n\} : n \in \mathbb{N}\} \subseteq L$.
 If their join existed in $L$, it would necessarily be their union:
@@ -2555,9 +2515,9 @@ This limitation of Birkhoff's theorem led mathematicians to construct a more gen
 
 Priestley’s Representation Theorem states that every bounded distributive lattice can be represented as the lattice of clopen up-sets of a compact, totally order-disconnected ordered topological space (a Priestley space). Conversely, the clopen up-sets of any Priestley space form a bounded distributive lattice. Birkhoff’s theorem in fact appears as the finite special case of Priestley duality.
 
-\subsection{Final Words}
+\section{Final Words}
 
-At the heart of this project lies a structural principle: in the finite setting, distributivity is exactly the condition that allows a lattice to be reconstructed from elementary components. For a finite distributive lattice $L$, the set $\mathcal J(L)$ of join-irreducible elements is not merely a distinguished subset, but the precise blueprint of the entire structure. The map
+At the heart of this report lies a structural principle: in the finite setting, distributivity is exactly the condition that allows a lattice to be reconstructed from elementary components. For a finite distributive lattice $L$, the set $\mathcal J(L)$ of join-irreducible elements is not merely a distinguished subset, but the precise blueprint of the entire structure. The map
 $$\varphi(x) = \{ j \in \mathcal J(L) \mid j \le x \}$$
 establishes the lattice isomorphism
 $$L \cong \mathcal O(\mathcal J(L)),$$
@@ -2568,6 +2528,13 @@ Viewed through the lens of our case study, this becomes more than an abstract cl
 By developing the theory constructively — from posets, to down-sets, to lattices, to irreducibles — Birkhoff’s Representation Theorem emerges not as an isolated result, but as a natural culmination. It allows us to conclude that finite distributive lattices and dependency structures are two expressions of the same underlying order.
 
 \begin{thebibliography}{9}
+% \addcontentsline{toc}{chapter}{Bibliography}
+
+\bibitem{dependencyPosets}
+G. Bazerman, E. Minichiello, and R. Puzio,
+\emph{A Mathematical Model of Package Management Systems},
+arXiv preprint arXiv:2302.05417, 2023.
+Available at \url{https://doi.org/10.48550/arXiv.2302.05417} [Accessed: 15 Mar. 2026].
 
 \bibitem{Birkhoff}
 G. Birkhoff, 
@@ -2585,9 +2552,22 @@ B. A. Davey and H. A. Priestley,
 Cambridge University Press, 2002.
 
 \bibitem{m3n5notes}
-M. R. Emamy-K. and G. A. Meléndez Ríos,
+M. R. Emamy-Khansary and G. A. Meléndez Ríos,
 \emph{Notes on a short-cut to the proof of the $M_3$-$N_5$ Theorem},
 Department of Mathematics, UPR Río Piedras, 2024.
+Available at \url{https://doi.org/10.48550/arXiv.2402.14931} [Accessed: 15 Mar. 2026].
+
+\bibitem{formalBuildSystems}
+S. Spall, N. Mitchell, and S. Tobin-Hochstadt,
+\emph{Forward Build Systems, Formally},
+Association for Computing Machinery, 2022.
+Available at \url{https://doi.org/10.1145/3497775.3503687} [Accessed: 15 Mar. 2026].
+
+\bibitem{buildSystems}
+V. Tenev, B. Zhang, and M. Becker,
+\emph{Concurrency Analysis of Build Systems},
+Fraunhofer Institute for Experimental Software Engineering (IESE), 2018.
+Available at \url{https://personales.upv.es/thinkmind/dl/conferences/icsea/icsea_2018/icsea_2018_2_30_10092.pdf} [Accessed: 15 Mar. 2026].
 
 \end{thebibliography}
 
