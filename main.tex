@@ -8,6 +8,11 @@
 \usepackage{tikz}
 \usetikzlibrary{positioning}
 
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\tableofcontents}{\@starttoc}{\vspace{-2.4em}\@starttoc}{}{}
+\makeatother
+
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -33,6 +38,7 @@
 \title{A Constructive Path to Birkhoff's Representation Theorem\\
 \Large with Close Reference to Dependency Structures in Build Systems}
 \author{Gregor Maclaine}
+\date{March 19, 2026}
 
 \usepackage[y4project]{edmaths}
 
@@ -50,6 +56,7 @@ Birkhoff’s Representation Theorem establishes that every finite distributive l
 Generative AI was used in a limited capacity during the initial planning stage only.}
 
 \tableofcontents
+
 \addcontentsline{toc}{chapter}{Contents}
 \newpage
 \pagenumbering{arabic}
@@ -2528,7 +2535,7 @@ Viewed through the lens of our case study, this becomes more than an abstract cl
 By developing the theory constructively from posets, to down-sets, to lattices, to then irreducibles, Birkhoff’s Representation Theorem emerges not as an isolated result, but as a natural culmination. It allows us to conclude that finite distributive lattices and dependency structures are two expressions of the same underlying order.
 
 \begin{thebibliography}{9}
-% \addcontentsline{toc}{chapter}{Bibliography}
+\addcontentsline{toc}{chapter}{Bibliography}
 
 \bibitem{dependencyPosets}
 G. Bazerman, E. Minichiello, and R. Puzio,
